@@ -71,6 +71,19 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Patch pon_userspace Rust packages
+        run: |
+          for mk in feeds/pon_userspace/airoha-pon-daemons/Makefile \
+                    feeds/pon_userspace/airoha-ponctl/Makefile; do
+            sed -i '/^PKG_BUILD_DEPENDS:=rust\/host$/d' "$mk"
+            sed -i 's|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|include $(INCLUDE_DIR)/rust-package.mk|' "$mk"
+            sed -i 's|$(RUST_ARCH_DEPENDS)|$(RUST_PKG_DEPENDS)|' "$mk"
+          done
+          # airoha-pon-daemons 依赖 crates.io 上的 aes/cmac 等 crate，允许 cargo 联网拉取
+          sed -i 's|^include $(INCLUDE_DIR)/rust-package.mk$|include $(INCLUDE_DIR)/rust-package.mk\n\nCARGO_PKG_ARGS:=--locked|' \
+            feeds/pon_userspace/airoha-pon-daemons/Makefile
+          grep -nE 'rust-package|RUST_PKG_DEPENDS|CARGO_PKG_ARGS' feeds/pon_userspace/airoha-pon-*/Makefile
+          
       - name: Load repository signing key
         env:
           PONWRT_APK_PRIVATE_KEY: ${{ secrets.PONWRT_APK_PRIVATE_KEY }}
