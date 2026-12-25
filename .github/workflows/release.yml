@@ -59,7 +59,7 @@ jobs:
             uglifyjs unzip wget xmlto xxd zlib1g-dev zstd
 
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: dl
           key: ponwrt-dl-airoha-${{ hashFiles('feeds.conf.default', 'configs/*.config') }}
@@ -103,7 +103,7 @@ jobs:
           make defconfig
 
       - name: Cache compiler output
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .ccache
           key: ponwrt-ccache-${{ matrix.target }}-${{ github.sha }}
